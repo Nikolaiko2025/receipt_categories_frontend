@@ -1,1 +1,1 @@
-receipt_categories_frontend
+react
