@@ -1,4 +1,4 @@
-import type { FC, FormEvent } from "react";
+import type { FC, SubmitEvent } from "react";
 import { Form } from "react-bootstrap";
 
 interface Props {
@@ -15,7 +15,7 @@ export const ReceiptCategoriesFilterForm: FC<Props> = ({
   onChange,
   onSubmit,
 }) => {
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     onSubmit();
   };
