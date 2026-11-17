@@ -1,57 +1,55 @@
 import { useEffect, useState } from "react";
 import type { FC } from "react";
-import { Spinner } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import { DEFAULT_VIDEO, ROUTES } from "../Routes";
-import { getReceiptCategoryFeed } from "../modules/receiptCategoriesApi";
-import type { ReceiptCategoryFeed } from "../modules/receiptCategoriesApi";
+import { toProxyUrl } from "../modules/media";
+import type { AppDispatch, RootState } from "../store";
+import { getReceiptCategoryFeed, likeReceiptCategory } from "../slices/receiptCategoriesSlice";
 
 export const ReceiptCategoriesFeedPage: FC = () => {
   // без id в адресе (вкладка «Лента») — первая опубликованная услуга
   const { id } = useParams();
-  const [receiptCategory, setReceiptCategory] = useState<ReceiptCategoryFeed>();
-  const [loading, setLoading] = useState(true);
-  const [showMore, setShowMore] = useState(false);
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
+  const { feed, loading } = useSelector((state: RootState) => state.receiptCategories);
+  const isAuthenticated = useSelector((state: RootState) => state.user.isAuthenticated);
+  const [showMore, setShowMore] = useState(false);
 
   // при смене id в адресе загружаем услугу ленты
   useEffect(() => {
-    setLoading(true);
     setShowMore(false);
-    getReceiptCategoryFeed(id === undefined ? undefined : Number(id))
-      .then(setReceiptCategory)
-      .finally(() => setLoading(false));
-  }, [id]);
+    dispatch(getReceiptCategoryFeed(id === undefined ? undefined : Number(id)));
+  }, [dispatch, id, isAuthenticated]);
 
-  if (loading) {
+  if (!feed) {
     return (
       <main className="main-context">
-        <div className="empty-state full-width">
-          <Spinner animation="border" variant="primary" />
-        </div>
+        {!loading && (
+          <div className="empty-state full-width">
+            <h3>Нет опубликованных услуг</h3>
+            <p>Создайте услугу в разделе «Добавление»</p>
+          </div>
+        )}
       </main>
     );
   }
 
-  if (!receiptCategory) {
-    return (
-      <main className="main-context">
-        <div className="empty-state full-width">
-          <h3>Нет опубликованных услуг</h3>
-          <p>Создайте услугу в разделе «Добавление»</p>
-        </div>
-      </main>
-    );
-  }
+  const isExpense = feed.type === "expense";
 
-  const isExpense = receiptCategory.type === "expense";
+  // лайк ставит только вошедший пользователь: 1 — поставить, 0 — снять
+  const handleLike = () => {
+    if (isAuthenticated && !loading) {
+      dispatch(likeReceiptCategory({ id: feed.id_receipt_category, value: feed.liked ? 0 : 1 }));
+    }
+  };
 
   return (
     <main className="main-context">
       <video
-        key={receiptCategory.id_receipt_category}
+        key={feed.id_receipt_category}
         className="video"
-        src={receiptCategory.video_url || DEFAULT_VIDEO}
+        src={toProxyUrl(feed.video_url) || DEFAULT_VIDEO}
         onError={(event) => {
           // файл по ссылке недоступен — показываем видео по умолчанию
           const video = event.currentTarget;
@@ -63,26 +61,25 @@ export const ReceiptCategoriesFeedPage: FC = () => {
         playsInline
       />
       <div className="feed-meta">
-        <span className="feed-tax-code">Код {receiptCategory.tax_code || "—"}</span>
+        <span className="feed-tax-code">Код {feed.tax_code || "—"}</span>
         <span className={`feed-type ${isExpense ? "expense" : "income"}`}>
           {isExpense ? "Выплата" : "Поступление"}
         </span>
       </div>
       <div className={showMore ? "container-description1 expanded" : "container-description1"}>
-        <div className="heart">
-          <p>❤️ {receiptCategory.likes}</p>
+        <div className={isAuthenticated ? "heart clickable" : "heart"} onClick={handleLike}>
+          <p>{feed.liked ? "❤️" : "🤍"} {feed.likes ?? 0}</p>
         </div>
-        <h2 className="receipt-category-title">{receiptCategory.title}</h2>
-        <p className="receipt-category-description">{receiptCategory.description}</p>
+        <h2 className="receipt-category-title">{feed.title}</h2>
+        <p className="receipt-category-description">{feed.description}</p>
         <div className="show-more" onClick={() => setShowMore((value) => !value)}>
           {showMore ? "Показать меньше" : "Показать ещё"}
         </div>
         <button
           type="button"
           className="next-button"
-          onClick={() =>
-            navigate(`${ROUTES.FEED}/${receiptCategory.next_id_receipt_category}`)
-          }
+          disabled={loading}
+          onClick={() => navigate(`${ROUTES.FEED}/${feed.next_id_receipt_category}`)}
         >
           &gt;
         </button>

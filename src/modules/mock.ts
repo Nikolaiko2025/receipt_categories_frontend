@@ -1,8 +1,8 @@
-import type { ReceiptCategory } from "./receiptCategoriesApi";
+import type { FeedOut, ReceiptOut } from "../api/Api";
 
-// Mock-коллекция опубликованных услуг. Пустые image_url / video_url —
-// для демонстрации изображения и видео по умолчанию.
-export const RECEIPT_CATEGORIES_MOCK: ReceiptCategory[] = [
+// Mock-коллекция опубликованных услуг — используется гостем, когда веб-сервис недоступен.
+// Пустые image_url / video_url — для показа изображения и видео по умолчанию.
+export const RECEIPT_CATEGORIES_MOCK: ReceiptOut[] = [
   {
     id_receipt_category: 1,
     title: "Оплата по дебиторке",
@@ -54,3 +54,19 @@ export const RECEIPT_CATEGORIES_MOCK: ReceiptCategory[] = [
     likes: 2,
   },
 ];
+
+// Плитка из mock: expense = true — только выплаты, false — только поступления
+export const mockList = (expense: boolean): ReceiptOut[] =>
+  RECEIPT_CATEGORIES_MOCK.filter((item) => item.type === (expense ? "expense" : "income"));
+
+// Лента из mock: без id — первая услуга, после последней — снова первая
+export const mockFeed = (id?: number): FeedOut | null => {
+  const index = id === undefined ? 0 : RECEIPT_CATEGORIES_MOCK.findIndex((item) => item.id_receipt_category === id);
+  if (index < 0) return null;
+  const next = RECEIPT_CATEGORIES_MOCK[(index + 1) % RECEIPT_CATEGORIES_MOCK.length];
+  return {
+    ...RECEIPT_CATEGORIES_MOCK[index],
+    next_id_receipt_category: next.id_receipt_category,
+    next_video_url: next.video_url,
+  };
+};

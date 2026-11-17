@@ -1,23 +1,17 @@
 import type { FC, SubmitEvent } from "react";
 import { Form } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../store";
+import { getReceiptCategoriesList, setExpense } from "../slices/receiptCategoriesSlice";
 
-interface Props {
-  expense: boolean;
-  loading: boolean;
-  onChange: (expense: boolean) => void;
-  onSubmit: () => void;
-}
+// Фильтр по типу операции хранится в Redux: снят — поступления, отмечен — выплаты
+export const ReceiptCategoriesFilterForm: FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { expense, loading } = useSelector((state: RootState) => state.receiptCategories);
 
-// Фильтр по типу операции: снят — поступления (income), отмечен — выплаты (expense)
-export const ReceiptCategoriesFilterForm: FC<Props> = ({
-  expense,
-  loading,
-  onChange,
-  onSubmit,
-}) => {
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
-    onSubmit();
+    dispatch(getReceiptCategoriesList());
   };
 
   return (
@@ -27,7 +21,7 @@ export const ReceiptCategoriesFilterForm: FC<Props> = ({
           type="checkbox"
           name="expense"
           checked={expense}
-          onChange={(event) => onChange(event.target.checked)}
+          onChange={(event) => dispatch(setExpense(event.target.checked))}
         />
         <span className="checkmark"></span>
         <span className="filter-check-label">Поступление/Выплата</span>

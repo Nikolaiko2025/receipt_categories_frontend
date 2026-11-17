@@ -1,15 +1,18 @@
 import type { FC } from "react";
 import { Card } from "react-bootstrap";
 import { DEFAULT_IMAGE } from "../Routes";
-import type { ReceiptCategoryType } from "../modules/receiptCategoriesApi";
+import { toProxyUrl } from "../modules/media";
 
 interface Props {
   title: string;
-  type: ReceiptCategoryType;
-  tax_code: string;
+  type?: string | null;
+  tax_code?: string | null;
   image_url: string;
-  likes: number;
+  likes?: number;
+  canDelete: boolean;
+  loading: boolean;
   onClick: () => void;
+  onDelete: () => void;
 }
 
 export const ReceiptCategoryCard: FC<Props> = ({
@@ -18,13 +21,16 @@ export const ReceiptCategoryCard: FC<Props> = ({
   tax_code,
   image_url,
   likes,
+  canDelete,
+  loading,
   onClick,
+  onDelete,
 }) => (
   <div className="grid-card-wrap">
     <Card className="grid-card" onClick={onClick}>
       <div className="card-image">
         <img
-          src={image_url || DEFAULT_IMAGE}
+          src={toProxyUrl(image_url) || DEFAULT_IMAGE}
           alt={title}
           onError={(event) => {
             // файл по ссылке недоступен — показываем изображение по умолчанию
@@ -40,9 +46,14 @@ export const ReceiptCategoryCard: FC<Props> = ({
           <span className={`card-type ${type}`}>
             {type === "expense" ? "Выплата" : "Поступление"}
           </span>
-          <span className="card-likes">❤️ {likes}</span>
+          <span className="card-likes">❤️ {likes ?? 0}</span>
         </div>
       </div>
     </Card>
+    {canDelete && (
+      <button type="button" className="delete-btn" disabled={loading} onClick={onDelete}>
+        Удалить
+      </button>
+    )}
   </div>
 );

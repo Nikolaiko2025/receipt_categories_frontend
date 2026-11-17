@@ -1,37 +1,58 @@
 import type { FC } from "react";
+import axios from "axios";
 import { Nav } from "react-bootstrap";
-import { NavLink } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { NavLink, useNavigate } from "react-router-dom";
 import { ROUTES } from "../Routes";
+import type { AppDispatch, RootState } from "../store";
+import { resetUser } from "../slices/userSlice";
 
-interface TabItem {
-  to: string;
-  icon: string;
-  label: string;
-  disabled: boolean;
-}
+// Нижняя панель: гость — «Вход», пользователь — «Выход»; «Добавление» доступно только пользователю
+export const TabBar: FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const isAuthenticated = useSelector((state: RootState) => state.user.isAuthenticated);
 
-// В 5 лабораторной доступны только «Лента» и «Плитка»
-const TABS: TabItem[] = [
-  { to: ROUTES.FEED, icon: "📊", label: "Лента", disabled: false },
-  { to: ROUTES.ADD, icon: "➕", label: "Добавление", disabled: true },
-  { to: ROUTES.GRID, icon: "📋", label: "Плитка", disabled: false },
-  { to: ROUTES.LOGIN, icon: "👤", label: "Вход", disabled: true },
-];
+  // Деавторизация — только axios, состояние в Redux сбрасывается вручную (вместе с фильтром)
+  const handleLogout = async () => {
+    try {
+      await axios.post("/api/users/logout");
+    } finally {
+      dispatch(resetUser());
+      navigate(ROUTES.GRID);
+    }
+  };
 
-export const TabBar: FC = () => (
-  <Nav as="nav" className="bottom-nav">
-    {TABS.map((tab) =>
-      tab.disabled ? (
-        <span key={tab.to} className="nav-item disabled">
-          <span className="nav-icon">{tab.icon}</span>
-          <span className="nav-label">{tab.label}</span>
+  return (
+    <Nav as="nav" className="bottom-nav">
+      <NavLink to={ROUTES.FEED} className="nav-item">
+        <span className="nav-icon">📊</span>
+        <span className="nav-label">Лента</span>
+      </NavLink>
+      {/* гость переходит на страницу «Вход», после входа — на «Добавление» */}
+      <NavLink to={isAuthenticated ? ROUTES.ADD : ROUTES.LOGIN} className={() => "nav-item"}>
+        {({ isActive }) => (
+          <>
+            <span className="nav-icon">➕</span>
+            <span className={isActive && isAuthenticated ? "nav-label active-label" : "nav-label"}>Добавление</span>
+          </>
+        )}
+      </NavLink>
+      <NavLink to={ROUTES.GRID} className="nav-item">
+        <span className="nav-icon">📋</span>
+        <span className="nav-label">Плитка</span>
+      </NavLink>
+      {isAuthenticated ? (
+        <span className="nav-item" role="button" onClick={handleLogout}>
+          <span className="nav-icon">🚪</span>
+          <span className="nav-label">Выход</span>
         </span>
       ) : (
-        <NavLink key={tab.to} to={tab.to} className="nav-item">
-          <span className="nav-icon">{tab.icon}</span>
-          <span className="nav-label">{tab.label}</span>
+        <NavLink to={ROUTES.LOGIN} className="nav-item">
+          <span className="nav-icon">👤</span>
+          <span className="nav-label">Вход</span>
         </NavLink>
-      )
-    )}
-  </Nav>
-);
+      )}
+    </Nav>
+  );
+};
