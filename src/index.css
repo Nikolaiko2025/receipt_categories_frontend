@@ -785,3 +785,7 @@ color: #FFFFFF;
 .nav-label.active-label{
 color: #2563EB;
 }
+
+.heart-icon{
+vertical-align: -3px;
+}
