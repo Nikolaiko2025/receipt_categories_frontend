@@ -1,230 +1,76 @@
 /* eslint-disable */
 /* tslint:disable */
 // @ts-nocheck
-/*
- * ---------------------------------------------------------------
- * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
- * ##                                                           ##
- * ## AUTHOR: acacode                                           ##
- * ## SOURCE: https://github.com/acacode/swagger-typescript-api ##
- * ---------------------------------------------------------------
- */
 
-/** Body_create_receipt_category_api_receipt_categories_post */
-export interface BodyCreateReceiptCategoryApiReceiptCategoriesPost {
-  /**
-   * Title
-   * название услуги
-   * @maxLength 100
-   */
+export interface BodyCreateReceiptCategory {
   title: string;
-  /**
-   * Type
-   * income — поступление, expense — выплата
-   * @maxLength 20
-   * @default "income"
-   */
   type?: string;
-  /**
-   * Tax Code
-   * код операции, например 01
-   * @maxLength 20
-   * @default ""
-   */
   tax_code?: string;
-  /**
-   * Description
-   * описание услуги
-   * @default ""
-   */
   description?: string;
-  /**
-   * Image
-   * файл изображения
-   */
   image?: File | Blob | null;
-  /**
-   * Video
-   * файл короткого видео
-   */
   video?: File | Blob | null;
 }
 
-/**
- * FeedOut
- * Лента: текущая услуга плюс ид и видео следующей (лента зациклена).
- */
 export interface FeedOut {
-  /** Id Receipt Category */
   id_receipt_category: number;
-  /** Title */
   title: string;
-  /**
-   * Type
-   * income — поступление, expense — выплата
-   */
   type?: string | null;
-  /**
-   * Tax Code
-   * код операции, например 01 или 02
-   */
   tax_code?: string | null;
-  /** Description */
   description?: string | null;
-  /** Image Url */
   image_url: string;
-  /** Video Url */
   video_url: string;
-  /** Date Created */
   date_created?: string | null;
-  /** Date Formed */
   date_formed?: string | null;
-  /** Date Completed */
   date_completed?: string | null;
-  /**
-   * Likes
-   * @default 0
-   */
   likes?: number;
-  /**
-   * Is Creator
-   * 1 — услуга принадлежит текущему пользователю
-   * @default 0
-   */
   is_creator?: number;
-  /**
-   * Liked
-   * 1 — текущий пользователь поставил лайк
-   * @default 0
-   */
   liked?: number;
-  /**
-   * Next Id Receipt Category
-   * ид следующей опубликованной услуги в ленте
-   */
   next_id_receipt_category?: number | null;
-  /**
-   * Next Video Url
-   * видео следующей услуги — можно предзагрузить заранее
-   * @default ""
-   */
   next_video_url?: string;
 }
 
-/** HTTPValidationError */
 export interface HTTPValidationError {
-  /** Detail */
   detail?: ValidationError[];
 }
 
-/** PublishIn */
 export interface PublishIn {
-  /**
-   * Id Receipt Category
-   * ид черновика; можно не указывать — будет найден черновик текущего пользователя
-   */
   id_receipt_category?: number | null;
-  /**
-   * Type
-   * income — поступление, expense — выплата
-   */
   type?: string | null;
-  /**
-   * Tax Code
-   * код операции, например 01
-   */
   tax_code?: string | null;
-  /**
-   * Description
-   * описание услуги
-   */
   description?: string | null;
 }
 
-/** ReceiptOut */
 export interface ReceiptOut {
-  /** Id Receipt Category */
   id_receipt_category: number;
-  /** Title */
   title: string;
-  /**
-   * Type
-   * income — поступление, expense — выплата
-   */
   type?: string | null;
-  /**
-   * Tax Code
-   * код операции, например 01 или 02
-   */
   tax_code?: string | null;
-  /** Description */
   description?: string | null;
-  /** Image Url */
   image_url: string;
-  /** Video Url */
   video_url: string;
-  /** Date Created */
   date_created?: string | null;
-  /** Date Formed */
   date_formed?: string | null;
-  /** Date Completed */
   date_completed?: string | null;
-  /**
-   * Likes
-   * @default 0
-   */
   likes?: number;
-  /**
-   * Is Creator
-   * 1 — услуга принадлежит текущему пользователю
-   * @default 0
-   */
   is_creator?: number;
-  /**
-   * Liked
-   * 1 — текущий пользователь поставил лайк
-   * @default 0
-   */
   liked?: number;
 }
 
-/** UserIn */
 export interface UserIn {
-  /**
-   * Username
-   * логин пользователя; должен быть уникальным
-   * @minLength 1
-   * @maxLength 50
-   */
   username: string;
-  /**
-   * Password
-   * пароль; не более 72 байт, на сервере хранится как bcrypt-хеш
-   * @minLength 1
-   * @maxLength 255
-   */
   password: string;
 }
 
-/** UserOut */
 export interface UserOut {
-  /** Id User */
   id_user: number;
-  /** Username */
   username: string;
 }
 
-/** ValidationError */
 export interface ValidationError {
-  /** Location */
   loc: (string | number)[];
-  /** Message */
   msg: string;
-  /** Error Type */
   type: string;
-  /** Input */
   input?: any;
-  /** Context */
   ctx?: object;
 }
 
@@ -241,17 +87,11 @@ export type QueryParamsType = Record<string | number, any>;
 
 export interface FullRequestParams
   extends Omit<AxiosRequestConfig, "data" | "params" | "url" | "responseType"> {
-  /** set parameter to `true` for call `securityWorker` for this request */
   secure?: boolean;
-  /** request path */
   path: string;
-  /** content type of request body */
   type?: ContentType;
-  /** query params */
   query?: QueryParamsType;
-  /** format of response (i.e. response.json() -> format: "json") */
   format?: ResponseType;
-  /** request body */
   body?: unknown;
 }
 
@@ -403,48 +243,16 @@ export class HttpClient<SecurityDataType = unknown> {
   };
 }
 
-/**
- * @title receipt_categories
- * @version 4.0
- */
 export class Api<
   SecurityDataType extends unknown,
 > extends HttpClient<SecurityDataType> {
   api = {
-    /**
-     * @description Список опубликованных услуг с фильтрами.
-     *
-     * @tags Услуги
-     * @name ListReceiptCategoriesApiReceiptCategoriesGet
-     * @summary Список услуг
-     * @request GET:/api/receipt_categories
-     */
-    listReceiptCategoriesApiReceiptCategoriesGet: (
+    listReceiptCategories: (
       query?: {
-        /**
-         * Type
-         * income — поступление, expense — выплата
-         */
         type?: string | null;
-        /**
-         * Tax Code
-         * код операции, например 01
-         */
         tax_code?: string | null;
-        /**
-         * Title
-         * поиск по названию (частичный, без учёта регистра)
-         */
         title?: string | null;
-        /**
-         * Expense
-         * true — только выплаты (type = expense)
-         */
         expense?: boolean | null;
-        /**
-         * Mine
-         * true — только услуги текущего пользователя (нужна авторизация)
-         */
         mine?: boolean | null;
       },
       params: RequestParams = {},
@@ -457,17 +265,8 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Добавление услуги с изображением и видео.
-     *
-     * @tags Услуги
-     * @name CreateReceiptCategoryApiReceiptCategoriesPost
-     * @summary Добавить услугу
-     * @request POST:/api/receipt_categories
-     * @secure
-     */
-    createReceiptCategoryApiReceiptCategoriesPost: (
-      data: BodyCreateReceiptCategoryApiReceiptCategoriesPost,
+    createReceiptCategory: (
+      data: BodyCreateReceiptCategory,
       params: RequestParams = {},
     ) =>
       this.request<ReceiptOut, void | HTTPValidationError>({
@@ -480,20 +279,8 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Опубликованная услуга ленты и данные следующей (ид и видео). В ответе у каждой услуги есть next_id_receipt_category и next_video_url: клиент показывает текущее видео и заранее подгружает следующее. После последней услуги лента начинается сначала (next — первая услуга).
-     *
-     * @tags Услуги
-     * @name FeedApiReceiptCategoriesFeedGet
-     * @summary Лента
-     * @request GET:/api/receipt_categories/feed
-     */
-    feedApiReceiptCategoriesFeedGet: (
+    feed: (
       query?: {
-        /**
-         * Id
-         * ид услуги из ленты; без параметра — первая опубликованная
-         */
         id?: number | null;
       },
       params: RequestParams = {},
@@ -506,16 +293,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Черновик текущего пользователя.
-     *
-     * @tags Услуги
-     * @name GetDraftApiReceiptCategoriesDraftGet
-     * @summary Черновик
-     * @request GET:/api/receipt_categories/draft
-     * @secure
-     */
-    getDraftApiReceiptCategoriesDraftGet: (params: RequestParams = {}) =>
+    getDraft: (params: RequestParams = {}) =>
       this.request<ReceiptOut, void>({
         path: `/api/receipt_categories/draft`,
         method: "GET",
@@ -524,16 +302,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Публикация черновика.
-     *
-     * @tags Услуги
-     * @name PublishReceiptCategoryApiReceiptCategoriesPublishPut
-     * @summary Опубликовать услугу
-     * @request PUT:/api/receipt_categories/publish
-     * @secure
-     */
-    publishReceiptCategoryApiReceiptCategoriesPublishPut: (
+    publishReceiptCategory: (
       data: PublishIn | null,
       params: RequestParams = {},
     ) =>
@@ -547,16 +316,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Мягкое удаление своей услуги.
-     *
-     * @tags Услуги
-     * @name DeleteReceiptCategoryApiReceiptCategoriesReceiptCategoryIdDelete
-     * @summary Удалить услугу
-     * @request DELETE:/api/receipt_categories/{receipt_category_id}
-     * @secure
-     */
-    deleteReceiptCategoryApiReceiptCategoriesReceiptCategoryIdDelete: (
+    deleteReceiptCategory: (
       receiptCategoryId: number,
       params: RequestParams = {},
     ) =>
@@ -568,23 +328,10 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Поставить или снять лайк.
-     *
-     * @tags Услуги
-     * @name LikeReceiptCategoryApiReceiptCategoriesReceiptCategoryIdLikePost
-     * @summary Лайк
-     * @request POST:/api/receipt_categories/{receipt_category_id}/like
-     * @secure
-     */
-    likeReceiptCategoryApiReceiptCategoriesReceiptCategoryIdLikePost: (
+    likeReceiptCategory: (
       receiptCategoryId: number,
       data: Record<string, any> | null,
       query?: {
-        /**
-         * Value
-         * 0 — снять лайк, 1 — поставить
-         */
         value?: number | null;
       },
       params: RequestParams = {},
@@ -600,18 +347,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Регистрация пользователя и автоматический вход.
-     *
-     * @tags Пользователи
-     * @name RegisterUserApiUsersRegisterPost
-     * @summary Регистрация
-     * @request POST:/api/users/register
-     */
-    registerUserApiUsersRegisterPost: (
-      data: UserIn,
-      params: RequestParams = {},
-    ) =>
+    registerUser: (data: UserIn, params: RequestParams = {}) =>
       this.request<UserOut, void | HTTPValidationError>({
         path: `/api/users/register`,
         method: "POST",
@@ -621,15 +357,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Проверка логина и пароля, создание сессии.
-     *
-     * @tags Пользователи
-     * @name LoginUserApiUsersLoginPost
-     * @summary Вход
-     * @request POST:/api/users/login
-     */
-    loginUserApiUsersLoginPost: (data: UserIn, params: RequestParams = {}) =>
+    loginUser: (data: UserIn, params: RequestParams = {}) =>
       this.request<UserOut, void | HTTPValidationError>({
         path: `/api/users/login`,
         method: "POST",
@@ -639,15 +367,7 @@ export class Api<
         ...params,
       }),
 
-    /**
-     * @description Выход из системы. С указанной сессией (cookie session_id) — завершается только она. Без сессии (пусто) — завершаются все сессии всех пользователей.
-     *
-     * @tags Пользователи
-     * @name LogoutUserApiUsersLogoutPost
-     * @summary Выход
-     * @request POST:/api/users/logout
-     */
-    logoutUserApiUsersLogoutPost: (params: RequestParams = {}) =>
+    logoutUser: (params: RequestParams = {}) =>
       this.request<any, HTTPValidationError>({
         path: `/api/users/logout`,
         method: "POST",

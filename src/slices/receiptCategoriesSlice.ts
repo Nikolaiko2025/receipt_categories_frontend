@@ -28,7 +28,7 @@ export const getReceiptCategoriesList = createAsyncThunk(
   async (_, { getState, rejectWithValue }) => {
     const { receiptCategories, user } = getState() as RootState;
     try {
-      const response = await api.api.listReceiptCategoriesApiReceiptCategoriesGet({
+      const response = await api.api.listReceiptCategories({
         expense: receiptCategories.expense,
       });
       return response.data;
@@ -44,7 +44,7 @@ export const getReceiptCategoryFeed = createAsyncThunk(
   async (id: number | undefined, { getState, rejectWithValue }) => {
     const { user } = getState() as RootState;
     try {
-      const response = await api.api.feedApiReceiptCategoriesFeedGet({ id });
+      const response = await api.api.feed({ id });
       return response.data;
     } catch {
       return rejectWithValue({ guest: !user.isAuthenticated, id });
@@ -57,7 +57,7 @@ export const getReceiptCategoryDraft = createAsyncThunk(
   "receiptCategories/getReceiptCategoryDraft",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await api.api.getDraftApiReceiptCategoriesDraftGet();
+      const response = await api.api.getDraft();
       return response.data;
     } catch {
       return rejectWithValue("Черновика нет");
@@ -71,7 +71,7 @@ export const createReceiptCategory = createAsyncThunk(
   async ({ title, image, video }: { title: string; image?: File; video?: File }, { rejectWithValue }) => {
     try {
       // файлы необязательны: без них веб-сервис подставит изображение и видео по умолчанию
-      const response = await api.api.createReceiptCategoryApiReceiptCategoriesPost({
+      const response = await api.api.createReceiptCategory({
         title,
         ...(image && { image }),
         ...(video && { video }),
@@ -89,7 +89,7 @@ export const publishReceiptCategory = createAsyncThunk(
   async (data: { type: string; tax_code: string; description: string }, { getState, rejectWithValue }) => {
     const { receiptCategories } = getState() as RootState;
     try {
-      const response = await api.api.publishReceiptCategoryApiReceiptCategoriesPublishPut({
+      const response = await api.api.publishReceiptCategory({
         id_receipt_category: receiptCategories.draft?.id_receipt_category,
         ...data,
       });
@@ -105,7 +105,7 @@ export const deleteReceiptCategory = createAsyncThunk(
   "receiptCategories/deleteReceiptCategory",
   async (id: number, { dispatch, rejectWithValue }) => {
     try {
-      await api.api.deleteReceiptCategoryApiReceiptCategoriesReceiptCategoryIdDelete(id);
+      await api.api.deleteReceiptCategory(id);
       await dispatch(getReceiptCategoriesList());
       return id;
     } catch {
@@ -119,7 +119,7 @@ export const likeReceiptCategory = createAsyncThunk(
   "receiptCategories/likeReceiptCategory",
   async ({ id, value }: { id: number; value: number }, { rejectWithValue }) => {
     try {
-      const response = await api.api.likeReceiptCategoryApiReceiptCategoriesReceiptCategoryIdLikePost(id, { value });
+      const response = await api.api.likeReceiptCategory(id, { value });
       return response.data;
     } catch {
       return rejectWithValue("Ошибка при лайке");
