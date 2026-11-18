@@ -18,27 +18,23 @@ export const LoginPage: FC = () => {
   const [loading, setLoading] = useState(false);
   const isAuthenticated = useSelector((state: RootState) => state.user.isAuthenticated);
 
-  const send = async (url: string) => {
+  // уже вошёл — форма входа не нужна
+  if (isAuthenticated) return <Navigate to={ROUTES.GRID} replace />;
+
+  const handleSubmit = async (event: SubmitEvent) => {
+    event.preventDefault();
     if (!username || !password) return;
     setLoading(true);
     setError("");
     try {
-      const response = await axios.post(url, { username, password });
+      const response = await axios.post("/api/users/login", { username, password });
       dispatch(setUser(response.data.username));
       navigate(ROUTES.GRID);
     } catch {
-      setError(url.endsWith("register") ? "Логин уже занят" : "Неверный логин или пароль");
+      setError("Неверный логин или пароль");
     } finally {
       setLoading(false);
     }
-  };
-
-  // уже вошёл — форма входа не нужна
-  if (isAuthenticated) return <Navigate to={ROUTES.GRID} replace />;
-
-  const handleSubmit = (event: SubmitEvent) => {
-    event.preventDefault();
-    send("/api/users/login");
   };
 
   return (
@@ -56,15 +52,6 @@ export const LoginPage: FC = () => {
         </Form.Group>
         <Button type="submit" className="page-button" disabled={loading}>
           Войти
-        </Button>
-        <Button
-          type="button"
-          variant="outline-primary"
-          className="page-button"
-          disabled={loading}
-          onClick={() => send("/api/users/register")}
-        >
-          Зарегистрироваться
         </Button>
       </Form>
     </main>
