@@ -6,5 +6,6 @@ export const ROUTES = {
 } as const;
 
 // Изображение и видео по умолчанию (лежат в public/ самого проекта)
-export const DEFAULT_IMAGE = "/DefaultImage.jpg";
-export const DEFAULT_VIDEO = "/DefaultVideo.mp4";
+export const DEFAULT_IMAGE = `${import.meta.env.BASE_URL}DefaultImage.jpg`;
+export const DEFAULT_VIDEO = `${import.meta.env.BASE_URL}DefaultVideo.mp4`;
+export const PAGES_MODE = import.meta.env.MODE === "pages";

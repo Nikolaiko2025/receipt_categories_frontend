@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && vite build --mode pages",
+    "preview:pages": "vite preview --mode pages",
+    "serve:https": "node scripts/serve-https.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "generate-api": "node scripts/generate-api.mjs"

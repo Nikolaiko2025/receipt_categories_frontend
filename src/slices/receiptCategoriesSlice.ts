@@ -3,6 +3,7 @@ import type { PayloadAction, UnknownAction } from "@reduxjs/toolkit";
 import { api } from "../api";
 import type { FeedOut, ReceiptOut } from "../api/Api";
 import { mockFeed, mockList } from "../modules/mock";
+import { PAGES_MODE } from "../Routes";
 import type { RootState } from "../store";
 import { resetUser } from "./userSlice";
 
@@ -27,6 +28,7 @@ export const getReceiptCategoriesList = createAsyncThunk(
   "receiptCategories/getReceiptCategoriesList",
   async (_, { getState, rejectWithValue }) => {
     const { receiptCategories, user } = getState() as RootState;
+    if (PAGES_MODE) return mockList(receiptCategories.expense);
     try {
       const response = await api.api.listReceiptCategories({
         expense: receiptCategories.expense,
@@ -42,6 +44,7 @@ export const getReceiptCategoriesList = createAsyncThunk(
 export const getReceiptCategoryFeed = createAsyncThunk(
   "receiptCategories/getReceiptCategoryFeed",
   async (id: number | undefined, { getState, rejectWithValue }) => {
+    if (PAGES_MODE) return mockFeed(id);
     const { user } = getState() as RootState;
     try {
       const response = await api.api.feed({ id });

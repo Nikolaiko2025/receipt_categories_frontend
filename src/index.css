@@ -10,8 +10,11 @@ body {
 .app-container {
 box-sizing: border-box;
 position: relative;
-width: 390px;
-height: 844px;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+grid-template-rows: calc(44px + env(safe-area-inset-top)) minmax(0, 1fr) calc(78px + env(safe-area-inset-bottom));
+width: min(100%, 390px);
+height: min(844px, calc(100dvh - 38px));
 background: #FFFFFF;
 border: 1px solid #000000;
 border-radius: 36px;
@@ -21,11 +24,7 @@ overflow: hidden;
 
 .status-bar{
 border-radius: 36px 36px 0 0;
-position: absolute;
-width: 388px;
-height: 44px;
-left: 0px;
-top: 0px;
+position: relative;
 background: #FFFFFF;
 }
 
@@ -34,7 +33,7 @@ position: absolute;
 width: 32px;
 height: 18px;
 left: 24px;
-top: 14px;
+top: calc(14px + env(safe-area-inset-top));
 font-family: 'Inter';
 font-style: normal;
 font-weight:bold;
@@ -47,8 +46,8 @@ color: #000000;
 position: absolute;
 width: 92px;
 height: 31px;
-left: 300px;
-top: 15px;
+right: -4px;
+top: calc(15px + env(safe-area-inset-top));
 display: flex;
 align-items: flex-start;
 gap: 4px;
@@ -56,11 +55,8 @@ line-height: 0;
 }
 
 .main-context{
-position: absolute;
-width: 389px;
-height: 720px;
-left: 0px;
-top: 44px;
+position: relative;
+width: 100%;
 overflow: hidden;
 }
 
@@ -74,13 +70,8 @@ object-position: center;
 
 /* Нижняя панель вкладок: 4 пункта (в лабораторной 1 было 3 по 130px) */
 .bottom-nav{
-position: absolute;
 display: flex;
 flex-wrap: nowrap;
-width: 388px;
-height: 78px;
-left: 0px;
-top: 764px;
 background: #FFFFFF;
 box-shadow: 0px -2px 8px rgba(0, 0, 0, 0.08);
 border-radius: 0 0 36px  36px;
@@ -131,7 +122,7 @@ color: #2563EB;
 position: absolute;
 width: 51px;
 height: 22px;
-left: 340px;
+right: 0;
 top: 19px;
 font-family: 'Inter';
 font-style: normal;
@@ -149,7 +140,7 @@ margin: 0;
 position: absolute;
 width: 39px;
 height: 39px;
-left: 341px;
+right: 6px;
 top: 65px;
 background: #2563EB;
 border: none;
@@ -164,10 +155,17 @@ font-size: 18px;
 line-height: 1;
 }
 
-.feed-meta{
+.feed-overlay{
 position: absolute;
-right: 4px;
-top: 520px;
+inset: auto 0 -1px;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.feed-meta{
+align-self: flex-end;
+margin-right: 4px;
 display: flex;
 flex-direction: column;
 align-items: flex-end;
@@ -212,12 +210,10 @@ color: #EF4444;
 
 /* Блок описания снизу: растёт вверх по «Показать ещё» */
 .container-description1{
-position: absolute;
+position: relative;
 box-sizing: border-box;
-width: 386px;
+width: calc(100% - 2px);
 min-height: 117px;
-left: 0px;
-bottom: -1px;
 padding: 17px 75px 4px 12px;
 background: #D9D9D9;
 opacity: 0.9;
@@ -252,7 +248,8 @@ overflow: hidden;
 }
 
 .container-description1.expanded .receipt-category-description{
-max-height: none;
+max-height: clamp(51px, 30dvh, 220px);
+overflow-y: auto;
 }
 
 .show-more{
@@ -270,11 +267,7 @@ cursor: pointer;
 
 /* Плитка */
 .main-gird{
-position: absolute;
-width: 389px;
-height: 720px;
-left: 0px;
-top: 44px;
+position: relative;
 overflow-y: auto;
 scrollbar-width: none;
 -ms-overflow-style: none;
@@ -299,7 +292,7 @@ color: #1F2937;
 
 .filter-form{
 position: relative;
-width: 345px;
+width: min(345px, calc(100% - 32px));
 margin: 60px auto 0 16px;
 }
 
@@ -308,7 +301,7 @@ display: flex;
 align-items: center;
 gap: 10px;
 box-sizing: border-box;
-width: 345px;
+width: 100%;
 height: 44px;
 padding: 0 12px;
 background: #F3F4F6;
@@ -350,7 +343,7 @@ line-height: 1;
 }
 
 .filter-submit{
-width: 345px;
+width: 100%;
 height: 40px;
 margin-top: 8px;
 background: #2563EB;
@@ -515,7 +508,7 @@ cursor: pointer;
 }
 
 .page-form{
-width: 345px;
+width: min(345px, calc(100% - 32px));
 margin: 60px auto 0 16px;
 padding-bottom: 16px;
 }
@@ -548,11 +541,6 @@ border-radius: 36px;
 
 /* Страница «Добавление» — стиль из лабораторных 1–4 (.btn переименован в .add-btn, чтобы не конфликтовать с Bootstrap) */
 .main-add{
-position: absolute;
-width: 389px;
-height: 720px;
-left: 0px;
-top: 44px;
 overflow-y: auto;
 scrollbar-width: none;
 -ms-overflow-style: none;
@@ -788,4 +776,21 @@ color: #2563EB;
 
 .heart-icon{
 vertical-align: -3px;
+}
+
+@media (max-width: 575px) {
+    body {
+        margin: 0;
+    }
+
+    .app-container {
+        height: 100dvh;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 339px) {
+    .receipt-categories-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

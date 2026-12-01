@@ -3,7 +3,7 @@ import axios from "axios";
 import { Nav } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate } from "react-router-dom";
-import { ROUTES } from "../Routes";
+import { PAGES_MODE, ROUTES } from "../Routes";
 import type { AppDispatch, RootState } from "../store";
 import { resetUser } from "../slices/userSlice";
 
@@ -30,19 +30,31 @@ export const TabBar: FC = () => {
         <span className="nav-label">Лента</span>
       </NavLink>
       {/* гость переходит на страницу «Вход», после входа — на «Добавление» */}
-      <NavLink to={isAuthenticated ? ROUTES.ADD : ROUTES.LOGIN} className={() => "nav-item"}>
-        {({ isActive }) => (
-          <>
-            <span className="nav-icon">➕</span>
-            <span className={isActive && isAuthenticated ? "nav-label active-label" : "nav-label"}>Добавление</span>
-          </>
-        )}
-      </NavLink>
+      {PAGES_MODE ? (
+        <span className="nav-item disabled" aria-disabled="true">
+          <span className="nav-icon">➕</span>
+          <span className="nav-label">Добавление</span>
+        </span>
+      ) : (
+        <NavLink to={isAuthenticated ? ROUTES.ADD : ROUTES.LOGIN} className={() => "nav-item"}>
+          {({ isActive }) => (
+            <>
+              <span className="nav-icon">➕</span>
+              <span className={isActive && isAuthenticated ? "nav-label active-label" : "nav-label"}>Добавление</span>
+            </>
+          )}
+        </NavLink>
+      )}
       <NavLink to={ROUTES.GRID} className="nav-item">
         <span className="nav-icon">📋</span>
         <span className="nav-label">Плитка</span>
       </NavLink>
-      {isAuthenticated ? (
+      {PAGES_MODE ? (
+        <span className="nav-item disabled" aria-disabled="true">
+          <span className="nav-icon">👤</span>
+          <span className="nav-label">Вход</span>
+        </span>
+      ) : isAuthenticated ? (
         <span className="nav-item" role="button" onClick={handleLogout}>
           <span className="nav-icon">🚪</span>
           <span className="nav-label">Выход</span>

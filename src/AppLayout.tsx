@@ -6,7 +6,7 @@ import { StatusBar } from "./components/StatusBar";
 import { TabBar } from "./components/TabBar";
 import type { RootState } from "./store";
 
-// Каркас «телефона» 390×844: строка состояния, страница, нижняя панель вкладок
+// Строка состояния, страница и нижняя панель вкладок
 export const AppLayout: FC = () => {
   const loading = useSelector((state: RootState) => state.receiptCategories.loading);
 

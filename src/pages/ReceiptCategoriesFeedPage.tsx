@@ -60,40 +60,42 @@ export const ReceiptCategoriesFeedPage: FC = () => {
         muted
         playsInline
       />
-      <div className="feed-meta">
-        <span className="feed-tax-code">Код {feed.tax_code || "—"}</span>
-        <span className={`feed-type ${isExpense ? "expense" : "income"}`}>
-          {isExpense ? "Выплата" : "Поступление"}
-        </span>
-      </div>
-      <div className={showMore ? "container-description1 expanded" : "container-description1"}>
-        <div className={isAuthenticated ? "heart clickable" : "heart"} onClick={handleLike}>
-          <p>
-            {/* лайк: поставлен — красное сердце, не поставлен — сердце с чёрной рамкой */}
-            <svg className="heart-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"
-                fill={feed.liked ? "#EF4444" : "#FFFFFF"}
-                stroke={feed.liked ? "#EF4444" : "#000000"}
-                strokeWidth="2"
-              />
-            </svg>{" "}
-            {feed.likes ?? 0}
-          </p>
+      <div className="feed-overlay">
+        <div className="feed-meta">
+          <span className="feed-tax-code">Код {feed.tax_code || "—"}</span>
+          <span className={`feed-type ${isExpense ? "expense" : "income"}`}>
+            {isExpense ? "Выплата" : "Поступление"}
+          </span>
         </div>
-        <h2 className="receipt-category-title">{feed.title}</h2>
-        <p className="receipt-category-description">{feed.description}</p>
-        <div className="show-more" onClick={() => setShowMore((value) => !value)}>
-          {showMore ? "Показать меньше" : "Показать ещё"}
+        <div className={showMore ? "container-description1 expanded" : "container-description1"}>
+          <div className={isAuthenticated ? "heart clickable" : "heart"} onClick={handleLike}>
+            <p>
+              {/* лайк: поставлен — красное сердце, не поставлен — сердце с чёрной рамкой */}
+              <svg className="heart-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"
+                  fill={feed.liked ? "#EF4444" : "#FFFFFF"}
+                  stroke={feed.liked ? "#EF4444" : "#000000"}
+                  strokeWidth="2"
+                />
+              </svg>{" "}
+              {feed.likes ?? 0}
+            </p>
+          </div>
+          <h2 className="receipt-category-title">{feed.title}</h2>
+          <p className="receipt-category-description">{feed.description}</p>
+          <div className="show-more" onClick={() => setShowMore((value) => !value)}>
+            {showMore ? "Показать меньше" : "Показать ещё"}
+          </div>
+          <button
+            type="button"
+            className="next-button"
+            disabled={loading}
+            onClick={() => navigate(`${ROUTES.FEED}/${feed.next_id_receipt_category}`)}
+          >
+            &gt;
+          </button>
         </div>
-        <button
-          type="button"
-          className="next-button"
-          disabled={loading}
-          onClick={() => navigate(`${ROUTES.FEED}/${feed.next_id_receipt_category}`)}
-        >
-          &gt;
-        </button>
       </div>
     </main>
   );
