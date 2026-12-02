@@ -3,13 +3,16 @@ import type { FC, SubmitEvent } from "react";
 import { Form } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_IMAGE, DEFAULT_VIDEO, ROUTES } from "../Routes";
+import { ROUTES } from "../Routes";
 import type { AppDispatch, RootState } from "../store";
 import {
   createReceiptCategory,
   getReceiptCategoryDraft,
   publishReceiptCategory,
 } from "../slices/receiptCategoriesSlice";
+
+const createFilePreview = (file?: File) =>
+  file && { file, url: URL.createObjectURL(file) };
 
 // Добавление (как в лабораторных 1–4): шаг 1 — изображение, видео, название («Далее»);
 // шаг 2 — код операции, тип операции, описание («Опубликовать»)
@@ -19,11 +22,19 @@ export const ReceiptCategoriesAddPage: FC = () => {
   const { draft, loading } = useSelector((state: RootState) => state.receiptCategories);
 
   const [title, setTitle] = useState("");
-  const [image, setImage] = useState<File>();
-  const [video, setVideo] = useState<File>();
+  const [image, setImage] = useState<ReturnType<typeof createFilePreview>>();
+  const [video, setVideo] = useState<ReturnType<typeof createFilePreview>>();
   const [taxCode, setTaxCode] = useState("");
   const [type, setType] = useState("income");
   const [description, setDescription] = useState("");
+
+  useEffect(() => () => {
+    if (image) URL.revokeObjectURL(image.url);
+  }, [image]);
+
+  useEffect(() => () => {
+    if (video) URL.revokeObjectURL(video.url);
+  }, [video]);
 
   // при открытии страницы — черновик текущего пользователя
   useEffect(() => {
@@ -32,7 +43,9 @@ export const ReceiptCategoriesAddPage: FC = () => {
 
   const handleNext = (event: SubmitEvent) => {
     event.preventDefault();
-    if (title.trim()) dispatch(createReceiptCategory({ title, image, video }));
+    if (title.trim()) {
+      dispatch(createReceiptCategory({ title, image: image?.file, video: video?.file }));
+    }
   };
 
   const handlePublish = async (event: SubmitEvent) => {
@@ -83,28 +96,36 @@ export const ReceiptCategoriesAddPage: FC = () => {
           <Form className="add-form" onSubmit={handleNext}>
             <div className="add-section">
               <label className="drop-zone">
-                <input type="file" accept="image/*" onChange={(event) => setImage(event.target.files?.[0])} />
-                <img className="drop-media" src={image ? URL.createObjectURL(image) : DEFAULT_IMAGE} alt="Изображение" />
-                <span className="drop-caption">Изображение</span>
+                <input type="file" accept="image/*" onChange={(event) => setImage(createFilePreview(event.target.files?.[0]))} />
+                {image ? (
+                  <>
+                    <img className="drop-media" src={image.url} alt="Изображение операции" />
+                    <span className="drop-caption">Изображение</span>
+                  </>
+                ) : <span>Выбрать изображение</span>}
               </label>
               <label className="drop-zone">
-                <input type="file" accept="video/*" onChange={(event) => setVideo(event.target.files?.[0])} />
-                <video
-                  className="drop-media drop-media-video"
-                  src={video ? URL.createObjectURL(video) : DEFAULT_VIDEO}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                />
-                <span className="drop-caption">Видео</span>
+                <input type="file" accept="video/*" onChange={(event) => setVideo(createFilePreview(event.target.files?.[0]))} />
+                {video ? (
+                  <>
+                    <video
+                      className="drop-media drop-media-video"
+                      src={video.url}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                    />
+                    <span className="drop-caption">Видео</span>
+                  </>
+                ) : <span>Выбрать видео</span>}
               </label>
             </div>
             <div className="add-section">
               <p>Название</p>
               <input type="text" placeholder="Название операции" required value={title} onChange={(event) => setTitle(event.target.value)} />
             </div>
-            <button type="submit" className="add-btn" disabled={loading}>
+            <button type="submit" className="add-btn add-btn--save" disabled={loading}>
               Далее
             </button>
           </Form>
